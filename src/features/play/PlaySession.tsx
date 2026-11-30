@@ -18,20 +18,38 @@ const josa = (word: string) => (hasBatchim(word) ? "은" : "는");
 const josaSubject = (word: string) => (hasBatchim(word) ? "이" : "가");
 const field = "w-full rounded-xl border-2 border-ink bg-paper px-3 py-2 text-lg text-ink";
 
+interface Action { label: string; onClick: () => void; disabled?: boolean; className?: string }
+
+/** 질문 단계의 하단 고정 버튼: 돌려! → (결과 확정 후) 다음 */
+function stepAction(draft: Draft, questions: Question[], edit: Editor): Action {
+  const question = questions[draft.steps.length];
+  const decided = Boolean(draft.result) && !draft.spinning;
+  if (!decided) {
+    return {
+      label: draft.spinning ? "두구두구…" : "돌려!",
+      onClick: () => edit({ result: draw(question), spinning: true }),
+      disabled: draft.spinning,
+      className: draft.spinning ? "" : "animate-drum",
+    };
+  }
+  const isLast = draft.steps.length + 1 >= questions.length;
+  return {
+    label: isLast ? "녹화 끝!" : "다음 ▶",
+    disabled: !draft.line.trim(),
+    onClick: () => {
+      if (!draft.result || !draft.line.trim()) return;
+      const steps = [...draft.steps, { question: question.label, result: draft.result, line: draft.line }];
+      const upcoming = questions[steps.length];
+      edit({ steps, stage: upcoming ? "step" : "finish", result: null, items: upcoming ? reelItems(upcoming) : [], line: "" });
+    },
+  };
+}
+
 function QuestionStage({ draft, questions, edit, settled }: {
   draft: Draft; questions: Question[]; edit: Editor; settled: () => void;
 }) {
   const index = draft.steps.length;
   const question = questions[index];
-  function spin() {
-    edit({ result: draw(question), spinning: true });
-  }
-  function next() {
-    if (!draft.result || !draft.line.trim()) return;
-    const steps = [...draft.steps, { question: question.label, result: draft.result, line: draft.line }];
-    const upcoming = questions[steps.length];
-    edit({ steps, stage: upcoming ? "step" : "finish", result: null, items: upcoming ? reelItems(upcoming) : [], line: "" });
-  }
   const decided = Boolean(draft.result) && !draft.spinning;
   return <>
     <div className="flex flex-col items-center gap-1">
@@ -46,12 +64,9 @@ function QuestionStage({ draft, questions, edit, settled }: {
           onChange={e => edit({ line: e.target.value })} placeholder="이 설정의 나라면 뭐라고 할까?" />
         <span className="text-right text-xs text-paper">{draft.line.length} / 120</span>
       </label>
-      <ChunkyButton onClick={next} disabled={!draft.line.trim()}>다음</ChunkyButton>
     </> : <>
       <SlotReel key={index} items={draft.items} result={draft.result} spinning={draft.spinning} onSettled={settled} />
-      <ChunkyButton size="lg" onClick={spin} disabled={draft.spinning}
-        className={draft.spinning ? "" : "animate-drum"}>{draft.spinning ? "두구두구…" : "돌려!"}</ChunkyButton>
-      {!draft.spinning && <p className="text-sm text-white/60">버튼을 눌러 슬롯을 돌리면 {question.label}{josaSubject(question.label)} 정해져요</p>}
+      {!draft.spinning && <p className="text-sm text-white/60">아래 버튼으로 슬롯을 돌리면 {question.label}{josaSubject(question.label)} 정해져요</p>}
     </>}
   </>;
 }
@@ -107,12 +122,21 @@ function useSession(format: Format) {
 function StudioSession({ format }: { format: Format }) {
   const { draft, edit, settled, save, saving, error, restart } = useSession(format);
   const total = format.questions.length;
+  const action: Action =
+    draft.stage === "intro" ? { label: "시작!", onClick: () => edit({ stage: "step", items: reelItems(format.questions[0]) }) }
+    : draft.stage === "step" ? stepAction(draft, format.questions, edit)
+    : { label: saving ? "저장 중…" : "저장하고 재생하기", onClick: save, disabled: saving || !draft.nickname.trim() };
+  const footer = (
+    <ChunkyButton size="lg" className={`w-full ${action.className ?? ""}`} onClick={action.onClick} disabled={action.disabled}>
+      {action.label}
+    </ChunkyButton>
+  );
   return <div className="space-y-6">
-    <TvFrame channel={format.title} progress={draft.stage === "step" ? `${draft.steps.length + 1} / ${total}` : undefined}>
+    <TvFrame channel={format.title} footer={footer}
+      progress={draft.stage === "step" ? `${draft.steps.length + 1} / ${total}` : undefined}>
       {draft.stage === "intro" && <>
         <Caption as="h1" size="lg" tilt={-3}>{format.title}</Caption>
         <p>{format.description}</p><p className="text-sm">{total}번의 추첨 · 단계마다 한마디</p>
-        <ChunkyButton size="lg" onClick={() => edit({ stage: "step", items: reelItems(format.questions[0]) })}>시작!</ChunkyButton>
       </>}
       {draft.stage === "step" && <QuestionStage draft={draft} questions={format.questions} edit={edit} settled={settled} />}
       {draft.stage === "finish" && <>
@@ -121,7 +145,6 @@ function StudioSession({ format }: { format: Format }) {
           <input className={field} value={draft.nickname} maxLength={12} disabled={saving}
             onChange={e => edit({ nickname: e.target.value })} />
         </label>
-        <ChunkyButton onClick={save} disabled={saving || !draft.nickname.trim()}>{saving ? "저장 중…" : "저장"}</ChunkyButton>
         {error && <p role="alert">{error}</p>}
       </>}
     </TvFrame>
