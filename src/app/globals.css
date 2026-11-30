@@ -1,26 +1,134 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ───────── Random IF · 예능 자막 디자인 시스템 ───────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: #14121c;
+  --color-ink-2: #221f2e;
+  --color-ink-3: #34304a;
+  --color-paper: #fff6e3;
+  --color-paper-2: #ffe9bf;
+  --color-cap-yellow: #ffe14d;
+  --color-cap-pink: #ff4fa3;
+  --color-cap-sky: #3ec5ff;
+  --color-cap-lime: #b6f03c;
+  --color-cap-red: #ff3b30;
+  --color-muted: #8f88a8;
+
+  --font-display: var(--font-black-han), var(--font-noto-kr), sans-serif;
+  --font-sans: var(--font-noto-kr), system-ui, sans-serif;
+
+  --shadow-chunk: 0 6px 0 0 var(--color-ink);
+  --shadow-chunk-sm: 0 4px 0 0 var(--color-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink) 9%, transparent) 1.2px,
+    transparent 1.4px
+  );
+  background-size: 18px 18px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 예능 자막: 굵은 외곽선 + 바깥 그림자 */
+.caption {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  -webkit-text-stroke: 0.16em var(--color-ink);
+  paint-order: stroke fill;
+  text-shadow: 0.06em 0.08em 0 var(--color-ink);
+  word-break: keep-all;
+}
+.caption-yellow { color: var(--color-cap-yellow); }
+.caption-pink   { color: var(--color-cap-pink); }
+.caption-sky    { color: var(--color-cap-sky); }
+.caption-lime   { color: var(--color-cap-lime); }
+.caption-white  { color: #fff; }
+
+/* 마스킹된 욕설: 삐- 처리 */
+.bleep {
+  display: inline-block;
+  padding-inline: 0.12em;
+  margin-inline: 0.04em;
+  border-radius: 0.2em;
+  background: var(--color-cap-red);
+  color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  animation: bleep-shake 0.35s steps(2) 2;
+}
+
+/* TV 화면 */
+.tv-screen {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--color-ink-3), transparent 60%),
+    var(--color-ink);
+  border: 4px solid var(--color-ink);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 0 var(--color-ink), inset 0 0 0 3px #ffffff14;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tv-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    #ffffff06 0 2px,
+    transparent 2px 4px
+  );
+  z-index: 5;
+}
+
+/* 슬롯 릴 */
+.reel-window {
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+}
+.reel-strip {
+  will-change: transform;
+}
+
+/* 애니메이션 */
+@keyframes bleep-shake {
+  0% { transform: translateX(-1px) rotate(-2deg); }
+  100% { transform: translateX(1px) rotate(2deg); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.12) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(var(--tilt, 0deg)); }
+}
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes live-blink {
+  50% { opacity: 0.25; }
+}
+@keyframes drum {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+.animate-pop-in { animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.animate-heart  { animation: heart-pop 0.35s ease-out; }
+.animate-live   { animation: live-blink 1.2s steps(1) infinite; }
+.animate-drum   { animation: drum 0.18s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in, .animate-heart, .animate-live, .animate-drum, .bleep {
+    animation: none;
+  }
 }
