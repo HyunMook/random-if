@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Black_Han_Sans, Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
 
@@ -27,7 +28,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${blackHan.variable} ${notoKr.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <header className="border-b-4 border-ink bg-paper">
+          <nav aria-label="주 메뉴" className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+            <Link href="/" className="font-display text-2xl">Random <span className="rounded-md bg-ink px-1.5 text-cap-yellow">IF</span></Link>
+            <Link href="/feed" className="font-bold">플레이 피드</Link>
+          </nav>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }
