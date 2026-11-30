@@ -83,8 +83,12 @@ function useSession(format: Format) {
     try {
       const response = await fetch("/api/plays", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ formatId: format.id, nickname: draft.nickname, steps: draft.steps }) });
-      const result = await response.json();
-      if (!result.success) throw new Error(result.error);
+      const result = response.ok ? await response.json().catch(() => null) : null;
+      if (!result?.success || !result.data?.id) {
+        setError("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        setSaving(false);
+        return;
+      }
       persistDraft(key, format.questions, null);
       window.location.replace("/p/" + result.data.id);
     } catch (e) {

@@ -3,6 +3,7 @@ import { idSchema } from "@/lib/schemas";
 import { voterCookie } from "@/lib/voter";
 
 export function proxy(request: NextRequest) {
+  if (request.method !== "GET") return NextResponse.next();
   if (idSchema.safeParse(request.cookies.get(voterCookie)?.value).success) return NextResponse.next();
   const id = crypto.randomUUID();
   request.cookies.set(voterCookie, id);
@@ -14,4 +15,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/play/:path*", "/p/:path*", "/feed", "/api/:path*"] };
+export const config = { matcher: ["/", "/play/:path*", "/p/:path*", "/feed"] };

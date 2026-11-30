@@ -1,16 +1,18 @@
 import { sql } from "drizzle-orm";
-import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
 import { db } from "@/db";
-import { InputError, limit, respond } from "@/lib/api";
+import { InputError, limit, requestIp, requireSameOrigin, respond } from "@/lib/api";
 import { idSchema } from "@/lib/schemas";
 import { voterCookie } from "@/lib/voter";
 
-export function POST(_request: Request, context: RouteContext<"/api/plays/[id]/like">) {
+export function POST(request: NextRequest, context: RouteContext<"/api/plays/[id]/like">) {
   return respond(async () => {
+    requireSameOrigin(request);
+    const voter = idSchema.safeParse(request.cookies.get(voterCookie)?.value);
+    if (!voter.success) throw new InputError("쿠키를 허용한 후 다시 시도해 주세요.", 401);
     const play = idSchema.safeParse((await context.params).id);
     if (!play.success) throw new InputError("올바르지 않은 플레이 주소예요.");
-    const voter = idSchema.safeParse((await cookies()).get(voterCookie)?.value);
-    if (!voter.success) throw new InputError("쿠키를 허용한 후 다시 시도해 주세요.");
+    limit("like-ip:" + requestIp(request), 30, 60_000);
     limit("like:" + voter.data, 1, 1000);
 
     // Lock first so concurrent toggles read the previous commit in the next statement.
