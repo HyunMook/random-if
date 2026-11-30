@@ -19,7 +19,8 @@ interface SlotReelProps {
 export function SlotReel({ items, result, spinning, paused = false, durationMs = 1800, onSettled }: SlotReelProps) {
   const strip = useMemo(() => {
     const pool = items.length > 0 ? items : ["?"];
-    return [...Array.from({ length: LOOPS * pool.length }, (_, i) => pool[i % pool.length]), result ?? "?"];
+    // 첫 칸은 "?" — 돌리기 전엔 아무것도 정해지지 않은 것처럼 보이게
+    return ["?", ...Array.from({ length: LOOPS * pool.length }, (_, i) => pool[i % pool.length]), result ?? "?"];
   }, [items, result]);
   const list = useRef<HTMLUListElement>(null);
   const animation = useRef<Animation | null>(null);

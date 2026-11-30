@@ -8,6 +8,14 @@ import { draw, reelItems } from "./draw";
 import { freshDraft, persistDraft, restoreDraft, type Draft } from "./draft";
 
 type Editor = (changes: Partial<Draft>) => void;
+
+/** 마지막 글자 받침 여부 */
+function hasBatchim(word: string): boolean {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
+}
+const josa = (word: string) => (hasBatchim(word) ? "은" : "는");
+const josaSubject = (word: string) => (hasBatchim(word) ? "이" : "가");
 const field = "w-full rounded-xl border-2 border-ink bg-paper px-3 py-2 text-lg text-ink";
 
 function QuestionStage({ draft, questions, edit, settled }: {
@@ -24,9 +32,13 @@ function QuestionStage({ draft, questions, edit, settled }: {
     const upcoming = questions[steps.length];
     edit({ steps, stage: upcoming ? "step" : "finish", result: null, items: upcoming ? reelItems(upcoming) : [], line: "" });
   }
+  const decided = Boolean(draft.result) && !draft.spinning;
   return <>
-    <Caption as="h1" color="sky">{question.label}</Caption>
-    {draft.result && !draft.spinning ? <>
+    <div className="flex flex-col items-center gap-1">
+      <span className="font-display rounded-md bg-cap-pink px-2 py-0.5 text-sm text-white">Q{index + 1}</span>
+      <Caption as="h1" color="sky" size={decided ? "md" : "lg"}>{decided ? question.label : `${question.label}${josa(question.label)}?`}</Caption>
+    </div>
+    {decided ? <>
       <Caption pop size="lg">{draft.result}</Caption>
       <NextQuestionChip label={questions[index + 1]?.label ?? "마지막!"} />
       <label className="grid w-full gap-2 text-left font-bold">나의 멘트
@@ -37,7 +49,9 @@ function QuestionStage({ draft, questions, edit, settled }: {
       <ChunkyButton onClick={next} disabled={!draft.line.trim()}>다음</ChunkyButton>
     </> : <>
       <SlotReel key={index} items={draft.items} result={draft.result} spinning={draft.spinning} onSettled={settled} />
-      <ChunkyButton onClick={spin} disabled={draft.spinning}>{draft.spinning ? "추첨 중…" : "돌려!"}</ChunkyButton>
+      <ChunkyButton size="lg" onClick={spin} disabled={draft.spinning}
+        className={draft.spinning ? "" : "animate-drum"}>{draft.spinning ? "두구두구…" : "돌려!"}</ChunkyButton>
+      {!draft.spinning && <p className="text-sm text-white/60">버튼을 눌러 슬롯을 돌리면 {question.label}{josaSubject(question.label)} 정해져요</p>}
     </>}
   </>;
 }
