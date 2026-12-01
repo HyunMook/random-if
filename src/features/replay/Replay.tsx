@@ -7,6 +7,7 @@ import type { Question } from "@/db/schema";
 import type { Recording } from "@/features/feed/data";
 import { Vote } from "@/features/feed/Vote";
 import { usePlayback } from "./usePlayback";
+import { resultLabel } from "@/lib/resultLabel";
 
 function Share({ title }: { title: string }) {
   const [message, setMessage] = useState("");
@@ -37,11 +38,11 @@ function Summary({ play }: { play: Recording }) {
   return <section className="space-y-5">
     <TvFrame channel={play.formatTitle} live={false} progress="방송 종료">
       <Caption as="h1" color="pink">오늘의 나는?</Caption>
-      <Caption size="md" className="max-w-full [overflow-wrap:anywhere]">{play.steps.map(s => s.result).join(" · ")}</Caption>
+      <Caption size="md" className="max-w-full [overflow-wrap:anywhere]">{play.steps.map(s => resultLabel(s.question, s.result)).join(" · ")}</Caption>
       <p>@{play.nickname}</p>
     </TvFrame>
     <ol className="space-y-3">{play.steps.map((s, i) => <li key={i} className="rounded-2xl bg-ink-2 p-4">
-      <p className="mb-2 font-bold text-cap-yellow">{s.question} · {s.result}</p>
+      <p className="mb-2 font-bold text-cap-yellow">{s.question} · {resultLabel(s.question, s.result)}</p>
       {s.line && <SubtitleLine text={s.line} />}
     </li>)}</ol>
     <Vote id={play.id} liked={play.liked} likeCount={play.likeCount} />
@@ -65,9 +66,9 @@ export function SceneReplay({ play, questions, summaryView }: {
     {summary ? summaryView :
       <TvFrame live={false} channel={play.formatTitle} progress={`${frame.index + 1} / ${play.steps.length}`}>
         <Caption as="h1" color="sky">{step.question}</Caption>
-        {frame.phase === "spin" && <SlotReel items={frame.items} result={step.result} spinning
+        {frame.phase === "spin" && <SlotReel question={step.question} items={frame.items} result={step.result} spinning
           paused={paused} durationMs={1200} onSettled={settled} />}
-        {["result", "typing", "hold"].includes(frame.phase) && <Caption pop size="lg">{step.result}</Caption>}
+        {["result", "typing", "hold"].includes(frame.phase) && <Caption pop size="lg">{resultLabel(step.question, step.result)}</Caption>}
         {step.line && ["typing", "hold"].includes(frame.phase) && <SubtitleLine speaker={play.nickname} text={text} className="w-full whitespace-pre-wrap" />}
       </TvFrame>}
     <div className="flex flex-wrap gap-2">

@@ -7,6 +7,7 @@ import { Caption, ChunkyButton, SlotReel, TvFrame } from "@/components/ui";
 import { SceneReplay } from "@/features/replay/Replay";
 import { draw, reelItems } from "./draw";
 import { scenes } from "./scenes";
+import { resultLabel } from "@/lib/resultLabel";
 import { freshDraft, persistDraft, restoreDraft, type Draft } from "./draft";
 
 type Editor = (changes: Partial<Draft>) => void;
@@ -79,7 +80,7 @@ function QuestionPreview({ label, value, number }: { label?: string; value: stri
   return <div className="question-preview">
     <span className="font-display text-xs text-cap-pink">Q{number}</span>
     <Caption size="sm" color="sky">{label}</Caption>
-    <Caption size="md">{value}</Caption>
+    <Caption size="md">{resultLabel(label, value)}</Caption>
   </div>;
 }
 
@@ -96,8 +97,8 @@ function QuestionStage({ draft, questions, opening, edit, settled }: {
       <div className="question-current">
       <span className="font-display rounded-md bg-cap-pink px-2 py-0.5 text-sm text-white">Q{index + 1}</span>
       <Caption as="h1" color="sky" size="md">{decided ? question.label : `${question.label}${josa(question.label)}?`}</Caption>
-      {decided ? <Caption pop size="lg">{draft.result}</Caption> :
-        <SlotReel items={draft.items} result={draft.result} spinning={draft.spinning} onSettled={settled} />}
+      {decided ? <Caption pop size="lg">{resultLabel(question.label, draft.result ?? "")}</Caption> :
+        <SlotReel question={question.label} items={draft.items} result={draft.result} spinning={draft.spinning} onSettled={settled} />}
       </div>
       <QuestionPreview label={questions[index + 1]?.label} value="?" number={index + 2} />
     </div>
@@ -171,7 +172,7 @@ function StudioSession({ format }: { format: Format }) {
         questions={format.questions} summaryView={
           <ol className="space-y-3">{draft.steps.map(step =>
             <li key={step.question} className="border-b border-white/20 pb-2">
-              <p className="text-sm text-cap-yellow">{step.question} · {step.result}</p>
+              <p className="text-sm text-cap-yellow">{step.question} · {resultLabel(step.question, step.result)}</p>
               {step.line && <p>{step.line}</p>}
             </li>)}</ol>
         } />

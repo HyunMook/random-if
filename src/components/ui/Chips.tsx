@@ -1,3 +1,5 @@
+import { resultLabel } from "@/lib/resultLabel";
+
 interface NextQuestionChipProps {
   label: string;
 }
@@ -22,7 +24,7 @@ export function StatChip({ question, result }: StatChipProps) {
   return (
     <span className="inline-flex items-baseline gap-1 rounded-lg border-2 border-ink bg-paper-2 px-2 py-0.5 text-sm">
       <span className="text-ink/60">{question}</span>
-      <b className="font-display">{result}</b>
+      <b className="font-display">{resultLabel(question, result)}</b>
     </span>
   );
 }
