@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Question } from "@/db/schema";
-import { stepSchema, matchesFormat } from "@/lib/schemas";
+import { stepSchema, matchesFormat, matchesRecording } from "@/lib/schemas";
 import { randomNickname } from "./draw";
 
 const draftSchema = z.object({
@@ -23,7 +23,7 @@ export function restoreDraft(key: string, questions: Question[]): Draft {
       [q.label, q.type, q.min, q.max, q.step, q.suffix]));
     if (signature(JSON.parse(stored.questions)) === signature(questions) &&
       matchesFormat(draft.steps, questions.slice(0, draft.steps.length)) &&
-      (draft.stage === "finish" ? draft.steps.length === questions.length : draft.steps.length < questions.length)) {
+      (draft.stage === "finish" ? matchesRecording(draft.steps, questions) : draft.steps.length < questions.length)) {
       return { ...draft, spinning: false };
     }
   } catch { /* Storage is optional, including private browsing. */ }

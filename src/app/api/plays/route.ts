@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { formatQuestions } from "@/db/formatQuestions";
 import { getFeed } from "@/features/feed/data";
 import { InputError, limit, requestIp, requireSameOrigin, respond } from "@/lib/api";
-import { feedSchema, matchesFormat, playSchema } from "@/lib/schemas";
+import { feedSchema, matchesRecording, playSchema } from "@/lib/schemas";
 
 export function GET(request: Request) {
   return respond(async () => {
@@ -30,7 +30,7 @@ export function POST(request: Request) {
     if (!payload.success) throw new InputError("닉네임과 모든 단계의 멘트를 확인해 주세요.");
     const [format] = await db.select({ questions: formatQuestions(true) }).from(formats).where(eq(formats.id, payload.data.formatId));
     if (!format) throw new InputError("포맷을 찾을 수 없어요.", 404);
-    if (!matchesFormat(payload.data.steps, format.questions)) throw new InputError("포맷의 질문 순서와 개수를 확인해 주세요.");
+    if (!matchesRecording(payload.data.steps, format.questions)) throw new InputError("포맷의 질문 순서와 개수를 확인해 주세요.");
     if (!payload.data.steps.every((step, i) => validResult(step.result, format.questions[i]))) {
       throw new InputError("포맷의 추첨 결과를 확인해 주세요.");
     }

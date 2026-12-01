@@ -8,6 +8,7 @@ import { SceneReplay } from "@/features/replay/Replay";
 import { draw, reelItems } from "./draw";
 import { scenes } from "./scenes";
 import { resultLabel } from "@/lib/resultLabel";
+import { endingTitle } from "@/components/ui/SceneEnding";
 import { freshDraft, persistDraft, restoreDraft, type Draft } from "./draft";
 
 type Editor = (changes: Partial<Draft>) => void;
@@ -129,7 +130,7 @@ function useSession(format: Format) {
     setError("");
     try {
       const response = await fetch("/api/plays", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formatId: format.id, nickname: draft.nickname, steps: draft.steps }) });
+        body: JSON.stringify({ formatId: format.id, nickname: draft.nickname, steps: draft.steps.map(s => ({ ...s, exitLine: s.exitLine?.trim() })) }) });
       const result = response.ok ? await response.json().catch(() => null) : null;
       if (!result?.success || !result.data?.id) {
         setError("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -165,9 +166,16 @@ function StudioSession({ format }: { format: Format }) {
     {scene ? `새 ${scene.profile} 만나기` : "다시 시작"}
   </ChunkyButton>;
   if (finished) {
+    const last = draft.steps.at(-1);
     return <div className="play-viewport flex flex-col gap-4 rounded-2xl bg-ink p-4 text-white">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
       <h2 className="font-display text-xl">내 장면 미리보기</h2>
+      {last?.exitLine !== undefined && <label className="grid gap-1 text-sm">
+        {endingTitle(format.title)} · 마지막 한마디 (선택)
+        <textarea className={field} rows={2} maxLength={120} disabled={saving}
+          placeholder="말없이 끝내도 돼요" value={last.exitLine}
+          onChange={e => edit({ steps: [...draft.steps.slice(0, -1), { ...last, exitLine: e.target.value }] })} />
+      </label>}
       <SceneReplay play={{ steps: draft.steps, nickname: draft.nickname, formatTitle: format.title }}
         questions={format.questions} summaryView={
           <ol className="space-y-3">{draft.steps.map(step =>
@@ -189,10 +197,18 @@ function StudioSession({ format }: { format: Format }) {
   }
   const opening = !draft.steps.length && !draft.openingEdited && !draft.line ? scene?.opening : undefined;
   const action = stepAction(draft, format.questions, edit, opening ?? draft.line);
+  const canExit = draft.steps.length + 1 < format.questions.length;
+  function endScene() {
+    if (!draft.result || draft.spinning) return;
+    const step = { question: format.questions[draft.steps.length].label, result: draft.result,
+      line: (opening ?? draft.line).trim(), exitLine: "" };
+    edit({ stage: "finish", steps: [...draft.steps, step], result: null, items: [], line: "" });
+  }
   return <TvFrame channel={scene ? `${scene.profile} 프로필` : format.title} progress={`${draft.steps.length + 1} / ${format.questions.length}`}
     footer={<div className="grid w-full grid-cols-2 gap-2">
       <ChunkyButton onClick={action.onClick} disabled={action.disabled}>{action.label}</ChunkyButton>
-      <div className={`grid ${draft.result ? "" : "invisible"}`}>{restartButton}</div>
+      <div className={`grid ${draft.result ? "" : "invisible"}`}>{canExit ?
+        <ChunkyButton variant="ghost" disabled={draft.spinning} onClick={endScene}>{endingTitle(format.title)}</ChunkyButton> : restartButton}</div>
     </div>}>
     <QuestionStage draft={draft} questions={format.questions} opening={opening} edit={edit} settled={settled} />
   </TvFrame>;

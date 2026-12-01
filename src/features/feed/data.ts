@@ -21,6 +21,7 @@ async function selection() {
 type Entry = typeof plays.$inferSelect;
 function masked<T extends Pick<Entry, "nickname" | "steps">>(row: T) {
   return { ...row, nickname: maskProfanity(row.nickname), steps: row.steps.map(step => ({
+    ...(step.exitLine !== undefined && { exitLine: maskProfanity(step.exitLine) }),
     question: maskProfanity(step.question), result: maskProfanity(step.result), line: maskProfanity(step.line),
   })) };
 }

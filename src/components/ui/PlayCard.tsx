@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { StatChip } from "./Chips";
+import { SceneEnding } from "./SceneEnding";
 
 interface PlayCardProps {
   href: string;
   formatTitle: string;
   nickname: string;
-  steps: { question: string; result: string; line: string }[];
+  steps: { question: string; result: string; line: string; exitLine?: string }[];
   timeAgo: string;
   /** LikeButton을 넣는 슬롯 */
   likeSlot: ReactNode;
@@ -35,6 +36,7 @@ export function PlayCard({ href, formatTitle, nickname, steps, timeAgo, likeSlot
       </> : <div className="flex flex-wrap gap-1.5">
         {steps.map(step => <StatChip key={step.question} question={step.question} result={step.result} />)}
       </div>}
+      <SceneEnding formatTitle={formatTitle} line={steps.at(-1)?.exitLine} />
       <a href={href} className="mt-3 inline-block text-sm font-bold underline"
         aria-label={`${nickname}의 ${formatTitle} 장면 재생`}>장면 재생</a>
       <div className="mt-4 flex items-center justify-between">

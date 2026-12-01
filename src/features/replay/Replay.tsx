@@ -8,6 +8,7 @@ import type { Recording } from "@/features/feed/data";
 import { Vote } from "@/features/feed/Vote";
 import { usePlayback } from "./usePlayback";
 import { resultLabel } from "@/lib/resultLabel";
+import { SceneEnding } from "@/components/ui/SceneEnding";
 
 function Share({ title }: { title: string }) {
   const [message, setMessage] = useState("");
@@ -63,7 +64,7 @@ export function SceneReplay({ play, questions, summaryView }: {
   const { frame, step, text, paused, settled, restart, skip, toggle } = usePlayback(play.steps, questions);
   const summary = frame.phase === "summary";
   return <div className="space-y-6 [overflow-wrap:anywhere]">
-    {summary ? summaryView :
+    {summary ? <><SceneEnding formatTitle={play.formatTitle} line={play.steps.at(-1)?.exitLine} />{summaryView}</> :
       <TvFrame live={false} channel={play.formatTitle} progress={`${frame.index + 1} / ${play.steps.length}`}>
         <Caption as="h1" color="sky">{step.question}</Caption>
         {frame.phase === "spin" && <SlotReel question={step.question} items={frame.items} result={step.result} spinning

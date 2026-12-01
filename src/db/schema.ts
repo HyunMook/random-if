@@ -23,6 +23,7 @@ export type Question = {
 };
 
 export type PlayStep = {
+  exitLine?: string;
   question: string;
   result: string;
   line: string;

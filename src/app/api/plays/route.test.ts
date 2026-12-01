@@ -44,6 +44,17 @@ it("페이지 GET에서만 투표 쿠키를 발급한다", () => {
   }
 });
 
+it.each([
+  [{ question: "색", result: "빨강", line: "", exitLine: "" }, 201],
+  [{ question: "색", result: "빨강", line: "반가워요", exitLine: "먼저 갈게요." }, 201],
+  [{ question: "색", result: "빨강", line: "" }, 400],
+  [{ question: "온도", result: "1°C", line: "", exitLine: "" }, 400],
+  [{ question: "색", result: "보라", line: "", exitLine: "" }, 400],
+] as const)("중도 종료 기록의 순서와 결과를 검증한다", async (step, status) => {
+  const body = JSON.stringify({ formatId: "demo", nickname: "수달", steps: [step] });
+  expect((await save(post("/api/plays", { origin, "x-real-ip": crypto.randomUUID() }, body))).status).toBe(status);
+});
+
 it.each([undefined, "null", "https://other.test", "http://example.test", "https://example.test:8443"])
   ("두 POST 모두 다른 출처나 누락된 출처를 거절한다 (%s)", async source => {
     const headers: Record<string, string> = { cookie: `rif_vid=${id}` };
