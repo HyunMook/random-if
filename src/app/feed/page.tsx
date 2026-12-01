@@ -37,7 +37,7 @@ async function Listings({ searchParams }: PageProps<"/feed">) {
   return <>
     <nav aria-label="정렬" className="flex gap-2">
       {(["top", "new"] as const).map(sort => <Filter key={sort} active={query.sort === sort}
-        url={href({ format: query.format, sort })}>{sort === "top" ? "인기순" : "최신순"}</Filter>)}
+        url={href({ format: query.format, sort })}>{sort === "top" ? "좋아요 랭킹" : "최신순"}</Filter>)}
     </nav>
     <nav aria-label="포맷 필터" className="flex flex-wrap gap-2">
       {[{ id: "", title: "전체" }, ...formats].map(f => <Filter key={f.id} active={(query.format ?? "") === f.id}
