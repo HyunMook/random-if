@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "../src/db";
 import { formats, type Question } from "../src/db/schema";
+import { scenes } from "../src/features/play/scenes";
 
 const pick = (label: string, ...options: string[]): Question => ({ label, type: "pick", options });
 const range = (label: string, min: number, max: number, suffix: string): Question =>
@@ -10,7 +11,7 @@ const seedFormats = [
   {
     id: "blind-date",
     title: "소개팅",
-    description: "첫인상부터 첫마디까지, 슬롯이 골라 준 나로 데이트하기.",
+    description: scenes["blind-date"]!.description,
     questions: [
       pick("성별", "여", "남"),
       range("나이", 20, 99, "세"),
@@ -24,7 +25,7 @@ const seedFormats = [
   {
     id: "job-interview",
     title: "이직면접",
-    description: "이력서가 방금 정해졌다. 면접관 앞에서 나를 어필하기.",
+    description: scenes["job-interview"]!.description,
     questions: [
       pick("지원 직무", "개발자", "회계 담당", "행성 관리자", "꿈 편집자"),
       range("나이", 20, 99, "세"),

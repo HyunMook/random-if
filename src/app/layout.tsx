@@ -19,7 +19,7 @@ const notoKr = Noto_Sans_KR({
 
 export const metadata: Metadata = {
   title: "Random IF · 만약 내가 랜덤으로 정해진다면?",
-  description: "슬롯이 정해준 인생으로 즉석 연기! 소개팅, 이직면접… 오늘의 나는 누구?",
+  description: "소개팅 상대와 면접 지원자의 프로필이 하나씩 공개됩니다. 다음 정보에 맞춰 즉흥 연기를 이어 가세요.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
