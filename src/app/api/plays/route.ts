@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { formats, plays, type Question } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { formatQuestions } from "@/db/formatQuestions";
 import { getFeed } from "@/features/feed/data";
 import { InputError, limit, requestIp, requireSameOrigin, respond } from "@/lib/api";
 import { feedSchema, matchesFormat, playSchema } from "@/lib/schemas";
@@ -18,7 +19,7 @@ function validResult(result: string, question: Question) {
   const { min, max, suffix = "" } = question;
   const value = Number(result.slice(0, result.length - suffix.length));
   return min !== undefined && max !== undefined && Number.isSafeInteger(value)
-    && value >= min && value <= max && result === `${value}${suffix}`;
+    && value >= min && value <= max && (value - min) % (question.step ?? 1) === 0 && result === `${value}${suffix}`;
 }
 
 export function POST(request: Request) {
@@ -27,7 +28,7 @@ export function POST(request: Request) {
     limit("save:" + requestIp(request), 5, 60_000);
     const payload = playSchema.safeParse(await request.json().catch(() => null));
     if (!payload.success) throw new InputError("닉네임과 모든 단계의 멘트를 확인해 주세요.");
-    const [format] = await db.select({ questions: formats.questions }).from(formats).where(eq(formats.id, payload.data.formatId));
+    const [format] = await db.select({ questions: formatQuestions(true) }).from(formats).where(eq(formats.id, payload.data.formatId));
     if (!format) throw new InputError("포맷을 찾을 수 없어요.", 404);
     if (!matchesFormat(payload.data.steps, format.questions)) throw new InputError("포맷의 질문 순서와 개수를 확인해 주세요.");
     if (!payload.data.steps.every((step, i) => validResult(step.result, format.questions[i]))) {

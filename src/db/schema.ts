@@ -1,4 +1,6 @@
 import {
+  boolean,
+  unique,
   index,
   integer,
   jsonb,
@@ -10,11 +12,13 @@ import {
 } from "drizzle-orm/pg-core";
 
 export type Question = {
+  key?: string;
   label: string;
   type: "pick" | "range";
   options?: string[];
   min?: number;
   max?: number;
+  step?: number;
   suffix?: string;
 };
 
@@ -33,6 +37,15 @@ export const formats = pgTable("formats", {
     .notNull()
     .defaultNow(),
 });
+
+export const questionOptions = pgTable("question_options", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  formatId: text("format_id").notNull().references(() => formats.id),
+  questionKey: text("question_key").notNull(),
+  value: text("value").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [unique().on(t.formatId, t.questionKey, t.value)]);
 
 export const plays = pgTable(
   "plays",

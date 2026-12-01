@@ -19,7 +19,9 @@ export function restoreDraft(key: string, questions: Question[]): Draft {
   try {
     const stored = JSON.parse(sessionStorage.getItem(key) ?? "null");
     const draft = draftSchema.parse(stored?.draft);
-    if (stored.questions === JSON.stringify(questions) &&
+    const signature = (list: Question[]) => JSON.stringify(list.map(q =>
+      [q.label, q.type, q.min, q.max, q.step, q.suffix]));
+    if (signature(JSON.parse(stored.questions)) === signature(questions) &&
       matchesFormat(draft.steps, questions.slice(0, draft.steps.length)) &&
       (draft.stage === "finish" ? draft.steps.length === questions.length : draft.steps.length < questions.length)) {
       return { ...draft, spinning: false };
