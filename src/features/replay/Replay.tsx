@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Caption, ChunkyButton, SlotReel, SubtitleLine, TvFrame } from "@/components/ui";
 import type { Question } from "@/db/schema";
 import type { Recording } from "@/features/feed/data";
@@ -42,7 +42,7 @@ function Summary({ play }: { play: Recording }) {
     </TvFrame>
     <ol className="space-y-3">{play.steps.map((s, i) => <li key={i} className="rounded-2xl bg-ink-2 p-4">
       <p className="mb-2 font-bold text-cap-yellow">{s.question} · {s.result}</p>
-      <SubtitleLine text={s.line} />
+      {s.line && <SubtitleLine text={s.line} />}
     </li>)}</ol>
     <Vote id={play.id} liked={play.liked} likeCount={play.likeCount} />
     <Share title={play.formatTitle} />
@@ -51,20 +51,28 @@ function Summary({ play }: { play: Recording }) {
 }
 
 export function Replay({ play, questions }: { play: Recording; questions: Question[] }) {
+  return <SceneReplay play={play} questions={questions} summaryView={<Summary play={play} />} />;
+}
+
+export function SceneReplay({ play, questions, summaryView }: {
+  play: Pick<Recording, "steps" | "formatTitle" | "nickname">;
+  questions: Question[];
+  summaryView: ReactNode;
+}) {
   const { frame, step, text, paused, settled, restart, skip, toggle } = usePlayback(play.steps, questions);
   const summary = frame.phase === "summary";
   return <div className="space-y-6 [overflow-wrap:anywhere]">
-    {summary ? <Summary play={play} /> :
+    {summary ? summaryView :
       <TvFrame live={false} channel={play.formatTitle} progress={`${frame.index + 1} / ${play.steps.length}`}>
         <Caption as="h1" color="sky">{step.question}</Caption>
         {frame.phase === "spin" && <SlotReel items={frame.items} result={step.result} spinning
           paused={paused} durationMs={1200} onSettled={settled} />}
         {["result", "typing", "hold"].includes(frame.phase) && <Caption pop size="lg">{step.result}</Caption>}
-        {["typing", "hold"].includes(frame.phase) && <SubtitleLine speaker={play.nickname} text={text} className="w-full whitespace-pre-wrap" />}
+        {step.line && ["typing", "hold"].includes(frame.phase) && <SubtitleLine speaker={play.nickname} text={text} className="w-full whitespace-pre-wrap" />}
       </TvFrame>}
     <div className="flex flex-wrap gap-2">
       {!summary && <ChunkyButton onClick={toggle}>{paused ? "재생" : "일시정지"}</ChunkyButton>}
-      <ChunkyButton variant="ghost" onClick={restart}>처음부터</ChunkyButton>
+      <ChunkyButton variant="ghost" onClick={restart}>다시 재생</ChunkyButton>
       {!summary && <ChunkyButton variant="ghost" onClick={skip}>건너뛰기</ChunkyButton>}
     </div>
   </div>;

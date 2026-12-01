@@ -4,7 +4,7 @@ import type { Question } from "@/db/schema";
 const required = (max: number) => z.string().min(1).max(max).refine(value => value.trim().length > 0);
 export const formatIdSchema = z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const idSchema = z.uuid();
-export const stepSchema = z.object({ question: required(80), result: required(80), line: required(120) });
+export const stepSchema = z.object({ question: required(80), result: required(80), line: z.union([z.literal(""), required(120)]) });
 export const playSchema = z.object({
   formatId: formatIdSchema, nickname: required(12), steps: z.array(stepSchema).min(1).max(40),
 });

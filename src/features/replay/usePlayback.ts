@@ -22,7 +22,7 @@ export function usePlayback(steps: PlayStep[], questions: Question[]) {
         const items = q ? reelItems(q) : [step.result];
         setFrame({ ...frame, phase: "spin", items });
       } else if (frame.phase === "result") {
-        setFrame({ ...frame, phase: "typing" });
+        setFrame({ ...frame, phase: length ? "typing" : "hold" });
       } else if (frame.phase === "typing") {
         const typed = frame.typed + 1;
         setFrame({ ...frame, typed, phase: typed >= length ? "hold" : "typing" });

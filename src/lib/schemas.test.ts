@@ -5,6 +5,7 @@ const step = { question: "나이", result: "88세", line: "반가워요" };
 const play = { formatId: "blind-date", nickname: "수달", steps: [step] };
 it("완성된 플레이와 입력 범위를 검증한다", () => {
   expect(playSchema.parse(play)).toEqual(play);
+  expect(playSchema.safeParse({ ...play, steps: [{ ...step, line: "" }] }).success).toBe(true);
   for (const changes of [{ formatId: "../" }, { nickname: " " }, { nickname: "가".repeat(13) },
     { steps: [] }, { steps: [{ ...step, result: "" }] }, { steps: [{ ...step, line: " " }] },
     { steps: [{ ...step, line: "가".repeat(121) }] }]) {
