@@ -20,7 +20,7 @@ export function TvFrame({ children, channel, progress, live = true, footer, clas
   const fixed = footer !== undefined;
   return (
     <section
-      className={`tv-screen flex flex-col text-white ${fixed ? "h-[min(40rem,calc(100dvh-9rem))] min-h-[30rem]" : ""} ${className}`}
+      className={`tv-screen flex flex-col text-white ${fixed ? "play-viewport" : ""} ${className}`}
     >
       <header className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-4 pt-4 text-xs font-bold">
         <div className="flex items-center gap-2">
@@ -38,7 +38,7 @@ export function TvFrame({ children, channel, progress, live = true, footer, clas
       </header>
       <div
         className={`relative z-10 flex flex-col items-center gap-6 px-5 pt-2 text-center ${
-          fixed ? "min-h-0 flex-1 justify-center overflow-y-auto pb-4" : "min-h-[22rem] justify-center pb-6"
+          fixed ? "min-h-0 flex-1 justify-center-safe overflow-y-auto pb-4 [scrollbar-gutter:stable_both-edges] [&>*]:shrink-0" : "min-h-[22rem] justify-center pb-6"
         }`}
       >
         {children}

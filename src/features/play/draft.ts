@@ -7,6 +7,7 @@ const draftSchema = z.object({
   stage: z.enum(["intro", "step", "finish"]), steps: z.array(stepSchema),
   result: z.string().min(1).max(80).nullable(), items: z.array(z.string()).max(200),
   spinning: z.boolean(), line: z.string().max(120), nickname: z.string().max(12),
+  openingEdited: z.boolean().optional(),
 });
 export type Draft = z.infer<typeof draftSchema>;
 
